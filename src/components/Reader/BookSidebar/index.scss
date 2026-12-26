@@ -157,10 +157,11 @@ h3.bookSidebarTitle {
 .bookSidebarChevron.icon {
     margin: 0;
     transition: transform 0.2s ease;
+    transform: rotate(-90deg);
 }
 
 .bookSidebarSection.open .bookSidebarChevron.icon {
-    transform: rotate(180deg);
+    transform: rotate(0deg);
 }
 
 .bookSidebarSectionBody {

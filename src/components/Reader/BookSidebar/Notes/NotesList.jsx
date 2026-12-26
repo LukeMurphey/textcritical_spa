@@ -41,7 +41,7 @@ const UserNotesList = ({ notes, pageSize, onSelectNote, onCreateNewNote, topCont
 
   return (
     <div className="sidebarNotes">
-      {topContent}
+      {topContent && <div className="sidebarNotesMessages">{topContent}</div>}
       {state === STATE_NO_NOTES && (
         <div className="sidebarNotesEmpty">
           <Icon name="sticky note outline" size="big" />

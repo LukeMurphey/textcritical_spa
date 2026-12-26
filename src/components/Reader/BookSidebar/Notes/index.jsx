@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Message } from 'semantic-ui-react'
 import ErrorMessage from 'src/components/ErrorMessage';
-import UserNoteEditor from 'src/components/UserNoteEditor'
+import UserNoteEditor from 'src/components/UserNoteDialog/UserNoteEditor'
 import NoteViewer from 'src/components/UserNoteDialog/NoteViewer';
 import NoteView from './NoteView';
 import NotesList from './NotesList';
@@ -145,7 +145,7 @@ const Notes = ({ onClose, work, division, inverted, onNotesChanged }) => {
         </>
       )}
       {state === STATE_EDIT && (
-        <UserNoteEditor note={loadedNote} work={work} division={division} onClose={onClose} onCancel={cancelEditOrViewing} onSave={onSave} />
+        <UserNoteEditor note={loadedNote} work={work} division={division} onClose={cancelEditOrViewing} onCancel={cancelEditOrViewing} onSave={onSave} />
       )}
       {state === STATE_VIEW && (
         <NoteView

@@ -107,3 +107,42 @@ li.sidebarNote {
 	justify-content: center;
 	margin-top: 8px;
 }
+
+// Messages (success / error) shown above the notes list, styled for the dark sidebar
+.sidebarNotesMessages {
+    margin: 0 0 8px 0;
+
+    .ui.message,
+    .ui.segment {
+        margin: 0;
+        padding: 8px 12px;
+        border: 0;
+        border-left: 3px solid;
+        border-radius: 4px;
+        box-shadow: none;
+        font-size: 0.9em;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .ui.message.positive,
+    .ui.message.success {
+        background: rgba(33, 186, 69, 0.12);
+        border-left-color: #21ba45;
+        color: #9ee6ae;
+    }
+
+    .ui.segment.red,
+    .ui.message.negative,
+    .ui.message.error {
+        background: rgba(219, 40, 40, 0.12);
+        border-left-color: #db2828;
+        border-top: 0;
+    }
+
+    .ui.segment.red > .ui.header {
+        margin: 0 0 4px 0;
+        font-size: 1em;
+        color: #ff8a8a;
+    }
+}
