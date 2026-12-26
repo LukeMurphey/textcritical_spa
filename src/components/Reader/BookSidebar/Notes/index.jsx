@@ -12,7 +12,7 @@ export const STATE_LIST = 0;
 export const STATE_VIEW = 1;
 export const STATE_EDIT = 2;
 
-const Notes = ({ onClose, work, division, inverted }) => {
+const Notes = ({ onClose, work, division, inverted, onNotesChanged }) => {
 
   const [error, setError] = useState(null);
   const [message, setMessage] = useState(null);
@@ -52,6 +52,7 @@ const Notes = ({ onClose, work, division, inverted }) => {
       onSuccess: () => {
         // Reload the notes
         fetchNotes();
+        if (onNotesChanged) onNotesChanged();
         setLoadedNote(null);
         setIsEditing(false);
         setMessage("Note successfully deleted");
@@ -86,6 +87,7 @@ const Notes = ({ onClose, work, division, inverted }) => {
     }
     
     fetchNotes();
+    if (onNotesChanged) onNotesChanged();
   }
 
   // Load the note when opening the form
@@ -168,6 +170,7 @@ const Notes = ({ onClose, work, division, inverted }) => {
 Notes.defaultProps = {
   useDialog: true,
   inverted: false,
+  onNotesChanged: null,
 }
 
 Notes.propTypes = {
@@ -176,6 +179,7 @@ Notes.propTypes = {
   division: PropTypes.arrayOf(PropTypes.string).isRequired,
   useDialog: PropTypes.bool,
   inverted: PropTypes.bool,
+  onNotesChanged: PropTypes.func,
 };
 
 export default Notes;

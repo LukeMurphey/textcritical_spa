@@ -676,8 +676,8 @@ const Reader = ({
     }
   });
 
-  // When the data changes, get the notes meta-data
-  useEffect(() => {
+  // Get the notes meta-data (used for the note indicators and the note count)
+  const fetchNotesMetaData = () => {
     if(data) {
       getNotesMetaData({
         onSuccess:(newData) => setNotesMetaData(newData),
@@ -686,7 +686,11 @@ const Reader = ({
         includeRelated: true }
       );
     }
+  };
 
+  // When the data changes, get the notes meta-data
+  useEffect(() => {
+    fetchNotesMetaData();
   }, [data]);
 
   // Figure out a description for the chapter
@@ -729,12 +733,10 @@ const Reader = ({
     data && data.authors ? data.authors.map((author) => author.name) : null;
 
   // Determine the number of notes
-  let notesCount = null;
-
-  if(notesMetaData?.length) {
-    notesCount = 0;
-    notesCount = notesMetaData.reduce( (accumulator, notesEntry)=> accumulator + notesEntry.count, 0)
-  }
+  // The meta-data has one entry per verse (each with a count of its notes), so sum the counts
+  const notesCount = notesMetaData
+    ? notesMetaData.reduce((accumulator, notesEntry) => accumulator + (notesEntry.count || 0), 0)
+    : null;
 
   return (
     <>
@@ -788,7 +790,8 @@ const Reader = ({
               openSearch(loadedWork, secondWork, divisions, history)}
             setSidebarVisible={() => setSidebarVisible()}
             openNotes={notesMetaData?.length ? () => openNotes() : null}
-            notesCount={notesMetaData?.length}
+            notesCount={notesCount}
+            onNotesChanged={fetchNotesMetaData}
             inverted={inverted}
           />
           <Sidebar.Pushable

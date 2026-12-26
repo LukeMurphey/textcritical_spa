@@ -1,77 +1,80 @@
 import React, { useState } from 'react';
-import {
-  Sidebar, Image, Menu, Label, AccordionTitle, Icon,
-  AccordionContent, Header,
-  Accordion,
-} from 'semantic-ui-react';
+import { Sidebar, Image, Icon } from 'semantic-ui-react';
 import PropTypes from 'prop-types';
 import {
   ENDPOINT_WORK_IMAGE,
 } from "../../Endpoints/urls";
-import ButtonLink from '../../ButtonLink';
 import Notes from './Notes';
 import "./index.scss";
 
-const ButtonLinkStyle = {
-  display: 'block',
-};
+const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModal, openSearch, setSidebarVisible, openNotes, notesCount, onNotesChanged, inverted }) => {
+  const [notesOpen, setNotesOpen] = useState(false);
 
+  const authors = data?.authors ? data.authors.map((author) => author.name).join(', ') : null;
 
-const SideBarStyle = {
-  borderRight: '1px solid #666',
-  width: 450,
-  paddingTop: 50,
-}
-
-const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModal, openSearch, setSidebarVisible, openNotes, notesCount, inverted }) => {
-  const [activeIndex, setActiveIndex] = useState(-1);
-
-  const handleClick = (e, titleProps) => {
-    const { index } = titleProps;
-    const newIndex = activeIndex === index ? -1 : index
-    setActiveIndex(newIndex);
-  }
+  const actions = [
+    { label: 'Information', icon: 'info circle', onClick: openWorkInfoModal },
+    { label: 'Download', icon: 'download', onClick: openDownloadModal },
+    { label: 'Search', icon: 'search', onClick: openSearch },
+  ];
 
   return (
     <Sidebar
-      as={Menu}
+      as="aside"
       animation="overlay"
-      icon="labeled"
-      inverted
       visible={sidebarVisible}
       onHide={() => setSidebarVisible(false)}
-      vertical
-      width="thin"
-      style={SideBarStyle}
+      className="bookSidebar"
     >
-      <div class={'bookInfo'}>
-        <Header inverted style={{background: '#1B1C1D'}} as='h3'>{data?.work ? data.work.title : 'Loading'}</Header>
-        <div class={'bookImage'}>
-          { data?.work ? <Image style={{ width: 64, padding: 0}} src={ENDPOINT_WORK_IMAGE(data.work.title_slug, 400)} /> : <p>Loading</p>}
+      <div className="bookSidebarHeader">
+        <div className="bookSidebarCover">
+          {data?.work && (
+            <Image src={ENDPOINT_WORK_IMAGE(data.work.title_slug, 400)} />
+          )}
         </div>
-        <div class={'bookOptions'}>
-          <ButtonLink style={ButtonLinkStyle} className={'verticalButton'} onClick={() => openWorkInfoModal()}>Information</ButtonLink>
-          <ButtonLink style={ButtonLinkStyle} className={'verticalButton'} onClick={() => openDownloadModal()}>Download</ButtonLink>
-          <ButtonLink style={ButtonLinkStyle} className={'verticalButton'} onClick={() => openSearch()}>Search</ButtonLink>
+        <div className="bookSidebarTitleBlock">
+          <div className="bookSidebarEyebrow">Now reading</div>
+          <h3 className="bookSidebarTitle">{data?.work ? data.work.title : 'Loading…'}</h3>
+          {authors && <div className="bookSidebarAuthors">{authors}</div>}
         </div>
       </div>
-      <Accordion inverted className={'sidebarMenuAccordion'}>
-        <AccordionTitle
-          active={activeIndex === 0}
-          index={0}
-          onClick={handleClick}
+
+      <nav className="bookSidebarActions">
+        {actions.map((action) => (
+          <button
+            key={action.label}
+            type="button"
+            className="bookSidebarAction"
+            onClick={() => action.onClick()}
+          >
+            <Icon name={action.icon} />
+            <span>{action.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <section className={`bookSidebarSection${notesOpen ? ' open' : ''}`}>
+        <button
+          type="button"
+          className="bookSidebarSectionHeader"
+          aria-expanded={notesOpen}
+          onClick={() => setNotesOpen(!notesOpen)}
         >
-          <Icon name='dropdown' />
-          Notes <Label as='a'>{notesCount}</Label>
-        </AccordionTitle>
-        <AccordionContent active={activeIndex === 0}>
-          <Notes
-            work={data.work.title_slug}
-            division={data.chapter.full_descriptor.split('/')}
-            inverted={inverted}
-          />
-        </AccordionContent>
-      </Accordion>
+          <span className="bookSidebarSectionTitle">Notes</span>
+          <span className="bookSidebarCount">{notesCount ?? 0}</span>
+          <Icon name="chevron down" className="bookSidebarChevron" />
+        </button>
+        {notesOpen && data?.work && (
+          <div className="bookSidebarSectionBody">
+            <Notes
+              work={data.work.title_slug}
+              division={data.chapter.full_descriptor.split('/')}
+              inverted={inverted}
+              onNotesChanged={onNotesChanged}
+            />
+          </div>
+        )}
+      </section>
     </Sidebar>
   )
 }
@@ -79,6 +82,7 @@ const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModa
 BookSidebar.defaultProps = {
   openNotes: null,
   notesCount: null,
+  onNotesChanged: null,
   data: null,
   inverted: false,
 }
@@ -86,9 +90,15 @@ BookSidebar.defaultProps = {
 BookSidebar.propTypes = {
   sidebarVisible: PropTypes.bool.isRequired,
   data: PropTypes.shape({
+    authors: PropTypes.arrayOf(PropTypes.shape({
+      name: PropTypes.string,
+    })),
     work: PropTypes.shape({
       title: PropTypes.string,
       title_slug: PropTypes.string,
+    }),
+    chapter: PropTypes.shape({
+      full_descriptor: PropTypes.string,
     }),
     divisions: PropTypes.arrayOf(PropTypes.shape({
       description: PropTypes.string,
@@ -102,6 +112,7 @@ BookSidebar.propTypes = {
   setSidebarVisible: PropTypes.func.isRequired,
   openNotes: PropTypes.func,
   notesCount: PropTypes.number,
+  onNotesChanged: PropTypes.func,
   inverted: PropTypes.bool,
 }
 

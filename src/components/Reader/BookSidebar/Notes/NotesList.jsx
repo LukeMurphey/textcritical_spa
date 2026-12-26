@@ -1,17 +1,11 @@
 import React, { useState } from 'react';
 import {
-  ListItem,
-  ListHeader,
-  ListDescription,
-  ListContent,
-  List,
-  Message,
   Button,
+  Icon,
+  Pagination,
   Placeholder,
-} from 'semantic-ui-react'
+} from 'semantic-ui-react';
 import PropTypes from 'prop-types';
-import ButtonLink from 'src/components/ButtonLink';
-import { READ_WORK } from 'src/components/URLs';
 import './NotesList.scss';
 
 export const STATE_LOADING = 0;
@@ -45,79 +39,80 @@ const UserNotesList = ({ notes, pageSize, onSelectNote, onCreateNewNote, topCont
     setActivePage(data.activePage);
   }
 
-  const getNoteReferenceDescription = (noteReference) => {
-    if (noteReference.work && noteReference.division) {
-      return `${noteReference.work.title}: ${noteReference.division.description}`
-    }
-    if (noteReference.work) {
-      return `${noteReference.work.title}`
-    }
-
-    return '';
-  }
-
-  const getUrlForReference = (noteReference) => {
-    if (noteReference.verse_indicator) {
-      return READ_WORK(noteReference.work_title_slug, null, `${noteReference.division_full_descriptor}\\${noteReference.verse_indicator}`)
-    }
-
-    return READ_WORK(noteReference.work_title_slug, null, noteReference.division_full_descriptor);
-  }
-
   return (
-    <>
-        <>
-          {topContent}
-        </>
+    <div className="sidebarNotes">
+      {topContent}
       {state === STATE_NO_NOTES && (
-        <Message>
-          <Message.Header>No Notes Exist</Message.Header>
-          You do not have any notes.
+        <div className="sidebarNotesEmpty">
+          <Icon name="sticky note outline" size="big" />
+          <div className="sidebarNotesEmptyTitle">No notes yet</div>
+          <div className="sidebarNotesEmptyText">Notes you add for this passage will appear here.</div>
           {onCreateNewNote && (
-            <div className="create-first-note-button">
-              <Button onClick={onCreateNewNote}>Create New Notes</Button>
-            </div>
+            <Button size="small" primary onClick={onCreateNewNote}>
+              <Icon name="plus" />
+              Create Note
+            </Button>
           )}
-        </Message>
+        </div>
       )}
       {state !== STATE_NO_NOTES && (
-        <List divided relaxed>
+        <>
+          {onCreateNewNote && state === STATE_LIST && (
+            <div className="sidebarNotesToolbar">
+              <Button size="mini" compact basic inverted={inverted} onClick={onCreateNewNote}>
+                <Icon name="plus" />
+                New Note
+              </Button>
+            </div>
+          )}
+          <ul className="sidebarNotesList">
             {state === STATE_LOADING && (
-              <>
-                {[...Array(numberOfPlaceholderRows)].map((x, index) => (
-                  // eslint-disable-next-line react/no-array-index-key
-                  <ListItem>
-                    <ListContent>
-                      <ListHeader as='a'>
-                        <Placeholder inverted={inverted}>
-                          <Placeholder.Paragraph>
-                            <Placeholder.Line />
-                          </Placeholder.Paragraph>
-                        </Placeholder>
-                      </ListHeader>
-                      <ListDescription as='a'>
-                        <Placeholder inverted={inverted}>
-                          <Placeholder.Paragraph>
-                            <Placeholder.Line />
-                          </Placeholder.Paragraph>
-                        </Placeholder>
-                      </ListDescription>
-                    </ListContent>
-                  </ListItem>
-                )
-                )}
-              </>
-            )}
-            {state === STATE_LIST && (
-              pagedNotes.map((note) => (
-                <ListItem class="note" key={note.id}>
-                  <ButtonLink onClick={() => onSelectNote(note)}>{note.title}</ButtonLink>
-                </ListItem>
+              [...Array(numberOfPlaceholderRows)].map((x, index) => (
+                // eslint-disable-next-line react/no-array-index-key
+                <li className="sidebarNote" key={index}>
+                  <Placeholder inverted={inverted} fluid>
+                    <Placeholder.Line length="medium" />
+                  </Placeholder>
+                </li>
               ))
             )}
-          </List>
+            {state === STATE_LIST && (
+              pagedNotes.map((note) => {
+                return (
+                  <li key={note.id}>
+                    <button
+                      type="button"
+                      className="sidebarNote"
+                      onClick={() => onSelectNote(note)}
+                      title={note.title}
+                    >
+                      <Icon name="sticky note outline" className="sidebarNoteIcon" />
+                      <span className="sidebarNoteTitle">{note.title || 'Untitled note'}</span>
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+          {state === STATE_LIST && totalPages > 1 && (
+            <div className="sidebarNotesPaginator">
+              <Pagination
+                size="mini"
+                inverted={inverted}
+                activePage={activePage}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+                boundaryRange={0}
+                siblingRange={1}
+                ellipsisItem={null}
+                firstItem={null}
+                lastItem={null}
+              />
+            </div>
+          )}
+        </>
       )}
-    </>
+    </div>
   );
 };
 
@@ -136,7 +131,6 @@ UserNotesList.defaultProps = {
   topContent: null,
   isLoading: false,
   notes: null,
-  useDialog: true,
   inverted: false,
   pageSize: 10,
 }
