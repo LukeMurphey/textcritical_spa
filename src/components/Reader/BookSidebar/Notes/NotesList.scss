@@ -1,0 +1,148 @@
+.create-first-note-button {
+	margin-top: 16px;
+}
+
+.sidebarNotes {
+	text-align: left;
+	padding: 4px 8px 8px 0;
+}
+
+.sidebarNotesToolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 6px;
+}
+
+.sidebarNotesList {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+
+	li + li {
+		margin-top: 0;
+	}
+}
+
+.sidebarNote {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	padding: 3px 8px;
+	border: 0;
+	border-left: 3px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.9);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.06);
+		border-left-color: #2185d0;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #2185d0;
+		outline-offset: -2px;
+	}
+}
+
+li.sidebarNote {
+	cursor: default;
+
+	&:hover {
+		background: transparent;
+		border-left-color: transparent;
+	}
+}
+
+.sidebarNoteIcon.icon {
+	flex: 0 0 auto;
+	margin: 0;
+	font-size: 0.9em;
+	color: rgba(255, 255, 255, 0.45);
+}
+
+.sidebarNoteTitle {
+	min-width: 0;
+	line-height: 1.4;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.sidebarNotesEmpty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 20px 12px;
+	text-align: center;
+	color: rgba(255, 255, 255, 0.7);
+
+	> .icon {
+		color: rgba(255, 255, 255, 0.35);
+		margin: 0;
+	}
+
+	.button {
+		margin-top: 8px;
+	}
+}
+
+.sidebarNotesEmptyTitle {
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.9);
+}
+
+.sidebarNotesEmptyText {
+	font-size: 0.9em;
+}
+
+.sidebarNotesPaginator {
+	display: flex;
+	justify-content: center;
+	margin-top: 8px;
+}
+
+// Messages (success / error) shown above the notes list, styled for the dark sidebar
+.sidebarNotesMessages {
+    margin: 0 0 8px 0;
+
+    .ui.message,
+    .ui.segment {
+        margin: 0;
+        padding: 8px 12px;
+        border: 0;
+        border-left: 3px solid;
+        border-radius: 4px;
+        box-shadow: none;
+        font-size: 0.9em;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .ui.message.positive,
+    .ui.message.success {
+        background: rgba(33, 186, 69, 0.12);
+        border-left-color: #21ba45;
+        color: #9ee6ae;
+    }
+
+    .ui.segment.red,
+    .ui.message.negative,
+    .ui.message.error {
+        background: rgba(219, 40, 40, 0.12);
+        border-left-color: #db2828;
+        border-top: 0;
+    }
+
+    .ui.segment.red > .ui.header {
+        margin: 0 0 4px 0;
+        font-size: 1em;
+        color: #ff8a8a;
+    }
+}

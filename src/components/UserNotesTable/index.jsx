@@ -13,7 +13,7 @@ export const STATE_NO_NOTES = 3;
 
 const numberOfPlaceholderRows = 5;
 
-const UserNotesTable = ({ inverted, isLoading, notes, onCreateNewNote, onSelectNote, showWorkLinks, pageSize }) => {
+const UserNotesTable = ({ inverted, isLoading, notes, onCreateNewNote, onSelectNote, showWorkLinks, pageSize, includeCreateDate }) => {
 
   const [activePage, setActivePage] = useState(1);
   let state = STATE_NO_NOTES;
@@ -72,7 +72,7 @@ const UserNotesTable = ({ inverted, isLoading, notes, onCreateNewNote, onSelectN
           <Table.Header>
             <Table.Row>
               <Table.HeaderCell>Title</Table.HeaderCell>
-              <Table.HeaderCell>Created</Table.HeaderCell>
+              {includeCreateDate && <Table.HeaderCell>Created</Table.HeaderCell> }
               {showWorkLinks && (
                 <Table.HeaderCell>Reference</Table.HeaderCell>
               )}
@@ -92,14 +92,16 @@ const UserNotesTable = ({ inverted, isLoading, notes, onCreateNewNote, onSelectN
                         </Placeholder.Paragraph>
                       </Placeholder>
                     </Table.Cell>
-                    <Table.Cell>
-                      <Placeholder inverted={inverted}>
-                        <Placeholder.Paragraph>
-                          <Placeholder.Line />
-                          <Placeholder.Line />
-                        </Placeholder.Paragraph>
-                      </Placeholder>
-                    </Table.Cell>
+                    {includeCreateDate && (
+                      <Table.Cell>
+                        <Placeholder inverted={inverted}>
+                          <Placeholder.Paragraph>
+                            <Placeholder.Line />
+                            <Placeholder.Line />
+                          </Placeholder.Paragraph>
+                        </Placeholder>
+                      </Table.Cell>
+                    )}
                     {showWorkLinks && (
                       <Table.Cell>
                         <Placeholder inverted={inverted}>
@@ -120,13 +122,15 @@ const UserNotesTable = ({ inverted, isLoading, notes, onCreateNewNote, onSelectN
                   <Table.Cell>
                     <ButtonLink onClick={() => onSelectNote(note)}>{note.title}</ButtonLink>
                   </Table.Cell>
-                  <Table.Cell>
-                    {moment(note.date_created).format("MMMM Do YYYY, h:mm:ss a")}
-                    {' '}
-                    (
-                    {moment(note.date_created).fromNow()}
-                    )
-                  </Table.Cell>
+                  {includeCreateDate && (
+                    <Table.Cell>
+                      {moment(note.date_created).format("MMMM Do YYYY, h:mm:ss a")}
+                      {' '}
+                      (
+                      {moment(note.date_created).fromNow()}
+                      )
+                    </Table.Cell>
+                  )}
                   {showWorkLinks && (
                     <Table.Cell>
                       {note.references && note.references.length > 0 && (
@@ -167,6 +171,7 @@ UserNotesTable.propTypes = {
   onSelectNote: PropTypes.func.isRequired,
   showWorkLinks: PropTypes.bool,
   pageSize: PropTypes.number,
+  includeCreateDate: PropTypes.bool,
 };
 
 UserNotesTable.defaultProps = {
@@ -176,6 +181,7 @@ UserNotesTable.defaultProps = {
   showWorkLinks: false,
   onCreateNewNote: null,
   pageSize: 10,
+  includeCreateDate: false,
 };
 
 export default UserNotesTable;

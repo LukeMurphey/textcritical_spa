@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'; import {
 } from 'semantic-ui-react';
 import MDEditor from '@uiw/react-md-editor';
 import rehypeSanitize from "rehype-sanitize";
-import NewTabLinkRewriter from './NewTabLinkRewriter';
+import NewTabLinkRewriter from 'src/components/NewTabLinkRewriter';
 
 const UserNoteViewer = ({ note, onClose, onEdit, onCancel, onDelete }) => {
 
@@ -12,7 +12,7 @@ const UserNoteViewer = ({ note, onClose, onEdit, onCancel, onDelete }) => {
     <Modal defaultOpen onClose={onClose}>
       <Header content="Note" />
       <Modal.Content>
-        <Header level={2}>{note  && note.title}</Header>
+        <Header level={2}>{note && note.title}</Header>
 
         <div data-color-mode="light">
           <MDEditor.Markdown
