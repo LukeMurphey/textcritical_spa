@@ -733,9 +733,10 @@ const Reader = ({
     data && data.authors ? data.authors.map((author) => author.name) : null;
 
   // Determine the number of notes
-  // The meta-data has one entry per verse (each with a count of its notes), so sum the counts
+  // The meta-data has one entry per verse; a note can reference several verses, so count the
+  // distinct note IDs rather than summing the per-verse counts
   const notesCount = notesMetaData
-    ? notesMetaData.reduce((accumulator, notesEntry) => accumulator + (notesEntry.count || 0), 0)
+    ? new Set(notesMetaData.flatMap((notesEntry) => notesEntry.note_ids || [])).size
     : null;
 
   return (
