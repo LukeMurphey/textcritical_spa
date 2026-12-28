@@ -281,8 +281,21 @@ const Reader = ({
     setHighlightedVerse(referenceInfo.verse_to_highlight);
     setReferenceValue(newReferenceValue);
 
-    // TODO: find a way to keep the verse to highlight 
-    updateHistory(requestedWork, secondWork, ...referenceInfo.divisions);
+    // Include the verse in the URL so that it is still highlighted once the chapter loads (see issue #35)
+    const verse = referenceInfo.verse_to_highlight;
+    const newDivisions = verse ? [...referenceInfo.divisions, verse] : referenceInfo.divisions;
+
+    // If the chapter is already loaded, remember that the new URL points to it so that it isn't reloaded
+    if (verse && data && loadedWork === requestedWork) {
+      addVerseToHistoryList(
+        READ_WORK(requestedWork, null, ...newDivisions),
+        referenceInfo.divisions.join("/"),
+        verse,
+        newReferenceValue
+      );
+    }
+
+    updateHistory(requestedWork, secondWork, ...newDivisions);
   }
 
   /**
