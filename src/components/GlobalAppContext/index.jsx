@@ -60,8 +60,47 @@ export const GlobalAppContextProvider = ({ children }) => {
     getAuthInfo();
   }
 
+  /**
+   * Open the login window and refresh the authentication state once the login completes.
+   *
+   * @param {function} onComplete Called after the user successfully logs in
+   */
+  const openLoginWindow = (onComplete = null) => {
+    if (!authInfo.login_google) {
+      return;
+    }
+
+    const loginWindow = window.open(authInfo.login_google, 'login_google', 'height=500,width=800');
+
+    const checkAuthWindowURL = () => {
+      if (!loginWindow || loginWindow.closed) {
+        return;
+      }
+
+      try {
+        if (loginWindow.document.location && loginWindow.document.location.pathname === '/auth_success') {
+          // Refresh the authentication info and close the window now that it is done
+          checkAuthenticationState();
+          loginWindow.close();
+
+          if (onComplete) {
+            onComplete();
+          }
+          return;
+        }
+      } catch (e) {
+        // This is due the window being on the Google login page (a different origin).
+        // Ignore it for now and wait for the page to be redirected to the app login page.
+      }
+
+      setTimeout(checkAuthWindowURL, 500);
+    };
+
+    checkAuthWindowURL();
+  };
+
   return (
-    <GlobalAppContext.Provider value={{ features, authentication: { authLoadingDone, ...authInfo, checkAuthenticationState }, storageProvider}}>
+    <GlobalAppContext.Provider value={{ features, authentication: { authLoadingDone, ...authInfo, checkAuthenticationState, openLoginWindow }, storageProvider}}>
       {children}
     </GlobalAppContext.Provider>
   );

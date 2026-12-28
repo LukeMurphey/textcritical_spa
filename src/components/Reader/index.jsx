@@ -680,7 +680,9 @@ const Reader = ({
   const fetchNotesMetaData = () => {
     if(data) {
       getNotesMetaData({
-        onSuccess:(newData) => setNotesMetaData(newData),
+        // The endpoint returns an error object (e.g. a 403 when not logged in) rather than a list; ignore it
+        onSuccess:(newData) => setNotesMetaData(Array.isArray(newData) ? newData : null),
+        onError:() => setNotesMetaData(null),
         work: loadedWork,
         division: data.chapter.full_descriptor,
         includeRelated: true }
@@ -688,10 +690,10 @@ const Reader = ({
     }
   };
 
-  // When the data changes, get the notes meta-data
+  // When the data changes (or the user logs in or out), get the notes meta-data
   useEffect(() => {
     fetchNotesMetaData();
-  }, [data]);
+  }, [data, authentication.authenticated]);
 
   // Figure out a description for the chapter
   let description = "";
@@ -735,7 +737,7 @@ const Reader = ({
   // Determine the number of notes
   // The meta-data has one entry per verse; a note can reference several verses, so count the
   // distinct note IDs rather than summing the per-verse counts
-  const notesCount = notesMetaData
+  const notesCount = Array.isArray(notesMetaData)
     ? new Set(notesMetaData.flatMap((notesEntry) => notesEntry.note_ids || [])).size
     : null;
 

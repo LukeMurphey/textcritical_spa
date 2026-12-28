@@ -1,14 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Sidebar, Image, Icon } from 'semantic-ui-react';
 import PropTypes from 'prop-types';
 import {
   ENDPOINT_WORK_IMAGE,
 } from "../../Endpoints/urls";
 import Notes from './Notes';
+import { GlobalAppContext } from "../../GlobalAppContext";
 import "./index.scss";
 
 const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModal, openSearch, setSidebarVisible, openNotes, notesCount, onNotesChanged, inverted }) => {
   const [notesOpen, setNotesOpen] = useState(false);
+  const { authentication } = useContext(GlobalAppContext);
+
+  // Notes require an account; only prompt once we know the user isn't logged in
+  const notLoggedIn = authentication && authentication.authLoadingDone && !authentication.authenticated;
 
   const authors = data?.authors ? data.authors.map((author) => author.name).join(', ') : null;
 
@@ -61,10 +66,24 @@ const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModa
           onClick={() => setNotesOpen(!notesOpen)}
         >
           <span className="bookSidebarSectionTitle">Notes</span>
-          <span className="bookSidebarCount">{notesCount ?? 0}</span>
+          {!notLoggedIn && <span className="bookSidebarCount">{notesCount ?? 0}</span>}
           <Icon name="chevron down" className="bookSidebarChevron" />
         </button>
-        {notesOpen && data?.work && (
+        {notesOpen && data?.work && notLoggedIn && (
+          <div className="bookSidebarSectionBody">
+            <div className="bookSidebarLoginPrompt">
+              <Icon name="sticky note outline" size="big" />
+              <div className="bookSidebarLoginPromptTitle">Log in to use notes</div>
+              <div className="bookSidebarLoginPromptText">
+                <button type="button" className="bookSidebarLoginLink" onClick={() => authentication.openLoginWindow()}>
+                  Log in
+                </button>
+                <span> to create and view your notes for this passage.</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {notesOpen && data?.work && !notLoggedIn && (
           <div className="bookSidebarSectionBody">
             <Notes
               work={data.work.title_slug}

@@ -272,36 +272,6 @@ const ReadingMenuBar = ({
       return () => removeHandler(handler, 'keyup');
     });
 
-    const checkAuthWindowURL = (loginWindow) => {
-      if(loginWindow) {
-        let authSucceeded = false;
-
-        try {
-          if(loginWindow.document.location && loginWindow.document.location.pathname === '/auth_success') {
-
-            // Refresh the authentication info
-            authentication.checkAuthenticationState();
-
-            // Close the authentication window now that it is done
-            loginWindow.close();
-
-            // Close the menu
-            setMenuOpen(false);
-
-            authSucceeded = true
-          }
-        } catch (DOMException) {
-          // This is due the window being on the Google login page.
-          // Ignore it for now and wait for the page to be redirected to the app login page.
-          authSucceeded = false;
-        }
-        
-        if (!authSucceeded) {
-          setTimeout(() => checkAuthWindowURL(loginWindow), 500);
-        }
-      }
-    };
-
     return (
       <Menu
         inverted={inverted}
@@ -417,8 +387,7 @@ const ReadingMenuBar = ({
                     <Dropdown.Item
                       text="Login"
                       onClick={() => {
-                        const loginWindow = window.open(authentication.login_google, 'login_google', 'height=500,width=800');
-                        checkAuthWindowURL(loginWindow);
+                        authentication.openLoginWindow();
                         setMenuOpen(false);
                       }}
                     /> 
