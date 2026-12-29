@@ -6,6 +6,10 @@ import { ENDPOINT_SEARCH } from '../../../Endpoints/urls';
 import { SEARCH } from '../../../URLs';
 import './index.scss';
 
+const PAGE_LENGTH = 5;
+// The standalone search page shows 10 results per page
+const STANDALONE_PAGE_LENGTH = 10;
+
 const plural = (count, singular, pluralForm) => `${count} ${count === 1 ? singular : pluralForm}`;
 
 /**
@@ -38,7 +42,7 @@ const SidebarSearch = ({ defaultQuery, searchState }) => {
     setError(null);
     setPage(requestedPage);
 
-    fetch(ENDPOINT_SEARCH(query, requestedPage, relatedForms, ignoreDiacritics))
+    fetch(ENDPOINT_SEARCH(query, requestedPage, relatedForms, ignoreDiacritics, null, PAGE_LENGTH))
       .then((res) => res.json())
       .then((data) => {
         if (localCount === searchCount.current) {
@@ -60,11 +64,15 @@ const SidebarSearch = ({ defaultQuery, searchState }) => {
     executeSearch(1);
   };
 
-  const lastPage = resultSet ? Math.max(1, Math.ceil(resultSet.result_count / 10)) : 1;
+  const lastPage = resultSet ? Math.max(1, Math.ceil(resultSet.result_count / PAGE_LENGTH)) : 1;
+
+  // Map to the standalone page that contains the first result shown here
+  const standalonePage = Math.floor(((page - 1) * PAGE_LENGTH) / STANDALONE_PAGE_LENGTH) + 1;
+  const standaloneUrl = SEARCH(query, ignoreDiacritics, relatedForms, standalonePage);
 
   const standaloneLink = {
-    pathname: SEARCH(query, ignoreDiacritics, relatedForms, page).split('?')[0],
-    search: `?${SEARCH(query, ignoreDiacritics, relatedForms, page).split('?')[1] || ''}`,
+    pathname: standaloneUrl.split('?')[0],
+    search: `?${standaloneUrl.split('?')[1] || ''}`,
     state: { ...(searchState || {}), runSearch: Boolean(query.trim()) },
   };
 
