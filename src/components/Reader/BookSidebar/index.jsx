@@ -5,11 +5,14 @@ import {
   ENDPOINT_WORK_IMAGE,
 } from "../../Endpoints/urls";
 import Notes from './Notes';
+import SidebarSearch from './Search';
 import { GlobalAppContext } from "../../GlobalAppContext";
 import "./index.scss";
 
-const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModal, openSearch, setSidebarVisible, openNotes, notesCount, onNotesChanged, inverted }) => {
+const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModal, openSearch, setSidebarVisible, openNotes, notesCount, onNotesChanged, inverted, defaultQuery, searchState }) => {
   const [notesOpen, setNotesOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
   const { authentication } = useContext(GlobalAppContext);
 
   // Notes require an account; only prompt once we know the user isn't logged in
@@ -58,6 +61,24 @@ const BookSidebar = ({ sidebarVisible, data, openWorkInfoModal, openDownloadModa
         ))}
       </nav>
 
+      <section className={`bookSidebarSection bookSidebarSearchSection${searchOpen ? ' open' : ''}`}>
+        <button
+          type="button"
+          className="bookSidebarSectionHeader"
+          aria-expanded={searchOpen}
+          onClick={() => { setSearchOpen(!searchOpen); setSearchMounted(true); }}
+        >
+          <span className="bookSidebarSectionTitle">Search</span>
+          <Icon name="chevron down" className="bookSidebarChevron" />
+        </button>
+        {/* Stay mounted once opened so the query, options and results survive collapsing */}
+        {searchMounted && (
+          <div className="bookSidebarSectionBody" hidden={!searchOpen}>
+            <SidebarSearch defaultQuery={defaultQuery} searchState={searchState} />
+          </div>
+        )}
+      </section>
+
       <section className={`bookSidebarSection${notesOpen ? ' open' : ''}`}>
         <button
           type="button"
@@ -104,6 +125,8 @@ BookSidebar.defaultProps = {
   onNotesChanged: null,
   data: null,
   inverted: false,
+  defaultQuery: '',
+  searchState: null,
 }
 
 BookSidebar.propTypes = {
@@ -133,6 +156,9 @@ BookSidebar.propTypes = {
   notesCount: PropTypes.number,
   onNotesChanged: PropTypes.func,
   inverted: PropTypes.bool,
+  defaultQuery: PropTypes.string,
+  // eslint-disable-next-line react/forbid-prop-types
+  searchState: PropTypes.object,
 }
 
 export default BookSidebar;

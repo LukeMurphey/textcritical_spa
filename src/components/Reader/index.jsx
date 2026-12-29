@@ -72,7 +72,7 @@ const getSecondWorkParameter = (location) => {
 /**
  * Go to the search page.
  */
-const openSearch = (loadedWork, secondWork, divisions, history) => {
+export const defaultSearchQuery = (loadedWork, secondWork, divisions) => {
   let q = `work:${loadedWork}`;
 
   // Add the second work
@@ -85,7 +85,11 @@ const openSearch = (loadedWork, secondWork, divisions, history) => {
     q += ` section:"${divisions[0]}"`;
   }
 
-  history.push(SEARCH(q), {
+  return q;
+}
+
+const openSearch = (loadedWork, secondWork, divisions, history) => {
+  history.push(SEARCH(defaultSearchQuery(loadedWork, secondWork, divisions)), {
     work: loadedWork,
     secondWork,
     divisions,
@@ -804,6 +808,8 @@ const Reader = ({
             openDownloadModal={() => setModal(MODAL_DOWNLOAD_WORK)}
             openSearch={() =>
               openSearch(loadedWork, secondWork, divisions, history)}
+            defaultQuery={loadedWork ? defaultSearchQuery(loadedWork, secondWork, divisions) : ''}
+            searchState={{ work: loadedWork, secondWork, divisions }}
             setSidebarVisible={() => setSidebarVisible()}
             openNotes={notesMetaData?.length ? () => openNotes() : null}
             notesCount={notesCount}

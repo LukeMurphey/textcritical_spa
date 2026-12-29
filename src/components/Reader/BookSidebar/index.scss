@@ -16,6 +16,7 @@ $sidebar-accent: #4c9bf0;
     text-align: left;
     display: flex;
     flex-direction: column;
+    z-index: 102; // above the chapter navigation buttons (z-index 100)
 }
 
 .bookSidebarHeader {
@@ -211,4 +212,12 @@ h3.bookSidebarTitle {
         outline: 2px solid $sidebar-accent;
         outline-offset: 2px;
     }
+}
+
+.bookSidebarSectionBody[hidden] {
+    display: none;
+}
+
+.bookSidebarSearchSection {
+    border-bottom: 1px solid $sidebar-border;
 }

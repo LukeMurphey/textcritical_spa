@@ -17,12 +17,14 @@ const NextPageStyle = {
   bottom: "20px",
   right: "20px",
   position: "fixed",
+  zIndex: 100,
 };
 
 const PriorPageStyle = {
   bottom: "20px",
   left: "20px",
   position: "fixed",
+  zIndex: 100,
 };
 
 const resolveReferenceDebounced = AwesomeDebouncePromise(
@@ -273,6 +275,7 @@ const ReadingMenuBar = ({
     });
 
     return (
+      <>
       <Menu
         inverted={inverted}
         style={{ zIndex: 103 }}
@@ -408,7 +411,9 @@ const ReadingMenuBar = ({
             </Responsive>
           </div>
         </Container>
-        {loadedWork && goToPriorChapter && goToNextChapter && (
+      </Menu>
+      {/* Rendered outside the fixed menu so the sidebar (z-index 102) can cover them */}
+      {loadedWork && goToPriorChapter && goToNextChapter && (
         <>
           <Button
             icon
@@ -434,7 +439,7 @@ const ReadingMenuBar = ({
           </Button>
         </>
       )}
-      </Menu>
+      </>
     )
 };
 

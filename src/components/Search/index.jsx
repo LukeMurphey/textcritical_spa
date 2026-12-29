@@ -239,11 +239,14 @@ function Search({ inverted, history, location }) {
       setSearchedKey(location.key);
 
       // If this is the first render, then don't execute the search unless the user clicks the search button
-      if(!firstRender) {
+      if(!firstRender || (location.state && location.state.runSearch && query)) {
         executeSearch(getParamOrDefault(queryParams, 'page', page, CONVERT_INT));
       }
       else {
         // Remember that we have run once already
+        setFirstRender(false);
+      }
+      if (firstRender) {
         setFirstRender(false);
       }
     }
