@@ -1,0 +1,115 @@
+$sidebar-surface: #1f2023;
+$sidebar-border: rgba(255, 255, 255, 0.12);
+$sidebar-text: rgba(255, 255, 255, 0.92);
+$sidebar-muted: rgba(255, 255, 255, 0.55);
+$sidebar-accent: #4c9bf0;
+
+.sidebarSearch {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 8px 8px;
+    color: $sidebar-text;
+}
+
+.sidebarSearchForm {
+    display: flex;
+    border: 1px solid $sidebar-border;
+    border-radius: 6px;
+    background: $sidebar-surface;
+    overflow: hidden;
+
+    &:focus-within { border-color: $sidebar-accent; }
+}
+
+.sidebarSearchInput {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 0;
+    background: transparent;
+    color: $sidebar-text;
+    font: inherit;
+    font-size: 0.9em;
+    outline: none;
+}
+
+.sidebarSearchButton {
+    border: 0;
+    padding: 0 10px;
+    background: transparent;
+    color: $sidebar-muted;
+    cursor: pointer;
+    .icon { margin: 0; }
+    &:hover { color: $sidebar-accent; }
+}
+
+.sidebarSearchOption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85em;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    input { accent-color: $sidebar-accent; margin: 0; }
+}
+
+a.sidebarSearchStandalone {
+    font-size: 0.85em;
+    color: $sidebar-accent;
+    &:hover { color: lighten($sidebar-accent, 10%); text-decoration: underline; }
+}
+
+.sidebarSearchMeta {
+    font-size: 0.8em;
+    color: $sidebar-muted;
+    padding-top: 4px;
+    border-top: 1px solid $sidebar-border;
+}
+
+.sidebarSearchMessage {
+    font-size: 0.85em;
+    color: $sidebar-muted;
+    &.error { color: #f08c8c; }
+}
+
+.sidebarSearchResults {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+        padding: 6px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+}
+
+a.sidebarSearchResultTitle {
+    font-weight: 600;
+    font-size: 0.9em;
+    color: $sidebar-text;
+    &:hover { color: $sidebar-accent; }
+}
+
+.sidebarSearchHighlights {
+    font-size: 0.85em;
+    color: rgba(255, 255, 255, 0.7);
+    b, strong, em, .match { color: #f5c26b; font-style: normal; }
+}
+
+.sidebarSearchPager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8em;
+    color: $sidebar-muted;
+
+    button {
+        border: 0;
+        background: transparent;
+        color: $sidebar-text;
+        cursor: pointer;
+        .icon { margin: 0; }
+        &:disabled { opacity: 0.3; cursor: default; }
+    }
+}

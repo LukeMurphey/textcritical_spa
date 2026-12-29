@@ -3,6 +3,8 @@ coverage
 dist
 .vscode
 
+build/*
+
 # misc
 .DS_Store
 webpack.config.json
